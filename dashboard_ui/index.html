@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MessMind AI · Local dashboard</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <div class="brand"><span class="mark" aria-hidden="true">M</span><strong>MessMind AI</strong></div>
+    <span class="mode">Offline mock · Sample database</span>
+  </header>
+  <div class="shell">
+    <nav aria-label="Dashboard sections">
+      <button data-tab="overview" aria-current="page">Overview</button>
+      <button data-tab="complaints">Complaints</button>
+      <button data-tab="investigate">Investigations</button>
+      <button data-tab="autonomy">Autonomy</button>
+      <button data-tab="reports">Reports &amp; logs</button>
+      <button data-tab="knowledge">Knowledge Base</button>
+      <button data-tab="evaluation">Evaluation &amp; Safety</button>
+    </nav>
+    <main>
+      <p id="status" role="status" aria-live="polite"></p>
+      <section data-page="overview">
+        <h1>Overview</h1>
+        <p class="intro">Track hostel food complaints and test the read-only AI workflows on synthetic data.</p>
+        <div class="metrics">
+          <article><span>Complaints</span><strong id="m-total">—</strong></article>
+          <article><span>Flagged categories</span><strong id="m-flags">—</strong></article>
+          <article><span>Pending hygiene reviews</span><strong id="m-hygiene">—</strong></article>
+          <article><span>Autonomy</span><strong id="m-autonomy">—</strong></article>
+        </div>
+        <div class="card">
+          <h2>Complaint analysis</h2>
+          <form id="analysis" class="fields">
+            <label>Start date (UTC)<input name="start" type="date"></label>
+            <label>End date (UTC)<input name="end" type="date"></label>
+            <label>Review threshold<input name="threshold" type="number" min="1" max="1000" value="2" required></label>
+            <label>Prompt strategy<select name="strategy">
+              <option>grounded</option><option>basic</option><option>role-based</option><option>zero-shot</option>
+              <option>one-shot</option><option>few-shot</option><option>context-aware</option>
+            </select></label>
+            <div class="actions"><button type="submit" class="secondary">Analyze counts</button><button type="submit" value="draft">Draft mock report</button></div>
+          </form>
+          <div id="overview-counts" class="table-wrap"></div>
+          <div id="analysis-result"></div>
+        </div>
+      </section>
+      <section data-page="complaints" hidden>
+        <h1>Complaints</h1>
+        <p class="intro">Submit practice feedback and manage category-level review state.</p>
+        <div class="grid">
+          <div class="card">
+            <h2>Add a complaint</h2>
+            <form id="complaint" class="stack">
+              <label>Category<input name="category" placeholder="cold_food" list="categories" maxlength="60" required></label>
+              <datalist id="categories"><option value="cold_food"><option value="repeated_menu"><option value="oily_food"><option value="serious_hygiene"></datalist>
+              <label>Description<textarea name="description" rows="3" maxlength="500" placeholder="Use synthetic details only"></textarea></label>
+              <label class="check"><input name="urgent" type="checkbox"> Flag for immediate hygiene review</label>
+              <button>Save complaint</button>
+            </form>
+          </div>
+          <div class="card">
+            <h2>Update category review</h2>
+            <form id="review" class="stack">
+              <label>Category<select name="category" id="review-category" required></select></label>
+              <label>Status<select name="status"><option>pending</option><option>in_review</option><option>resolved</option></select></label>
+              <button>Save review</button>
+            </form>
+          </div>
+        </div>
+        <div class="card"><h2>Recent complaints</h2><div id="complaint-list" class="table-wrap"></div></div>
+        <div class="card"><h2>Hygiene review queue</h2><div id="hygiene-list" class="table-wrap"></div></div>
+      </section>
+      <section data-page="investigate" hidden>
+        <h1>Investigations</h1>
+        <p class="intro">Ask a complaint question. Each exchange runs independently and uses real, read-only SQLite tools with mock decisions.</p>
+        <div class="card">
+          <div class="actions examples">
+            <button class="secondary" data-example="trend">Oily-food trend</button>
+            <button class="secondary" data-example="plan">Recurring menus</button>
+            <button class="secondary" data-example="agent">Cold-food investigation</button>
+          </div>
+          <form id="investigation" class="stack">
+            <label>Question<textarea name="question" rows="2" maxlength="500" required>Are oily food complaints increasing compared to last week?</textarea></label>
+            <div class="fields">
+              <label>Mode<select name="engine"><option value="tool">Single tool</option><option value="plan">Multi-step plan</option><option value="agent">Adaptive agent</option></select></label>
+              <label>Exclusive cutoff (UTC)<input name="as_of" type="date" required></label>
+              <label id="budget-field" hidden>Mock API slots<input name="api_calls" type="number" min="0" max="7" value="2"></label>
+            </div>
+            <button>Run investigation</button>
+          </form>
+          <div id="investigation-result"></div>
+        </div>
+      </section>
+      <section data-page="autonomy" hidden>
+        <h1>Autonomy</h1>
+        <p class="intro">The dashboard runs only the polls you request. No background scheduler is active.</p>
+        <div class="card">
+          <h2 id="autonomy-title">Scheduler settings</h2>
+          <div class="actions">
+            <button data-control="enable">Enable</button><button class="secondary" data-control="disable">Disable</button>
+            <button class="danger" data-control="stop">Emergency stop</button>
+            <button class="secondary" data-control="reset-stop">Reset stop</button>
+          </div>
+          <form id="settings" class="fields">
+            <label>Weekly day<select name="weekday"><option value="0">Monday</option><option value="1">Tuesday</option>
+              <option value="2">Wednesday</option><option value="3">Thursday</option><option value="4">Friday</option>
+              <option value="5">Saturday</option><option value="6">Sunday</option></select></label>
+            <label>Weekly UTC time<input name="weekly_time" type="time" required></label>
+            <label>Recurring threshold<input name="recurring_threshold" type="number" min="1" max="1000" required></label>
+            <label>Daily attempts<input name="daily_attempts" type="number" min="0" max="10" required></label>
+            <button class="secondary">Save settings</button>
+          </form>
+          <div class="actions">
+            <button data-control="tick">Poll now</button>
+            <button class="secondary" data-control="simulate">Simulate next weekly poll</button>
+          </div>
+          <form id="manual" class="actions">
+            <label>Manual investigation<select name="category"><option value="all">All built-in categories</option>
+              <option value="cold_food">Cold food</option><option value="repeated_menu">Repeated menu</option><option value="oily_food">Oily food</option></select></label>
+            <button class="secondary">Queue and poll</button>
+          </form>
+          <pre id="scheduler-result" hidden></pre>
+        </div>
+        <div class="card"><h2>Task queue</h2><div id="tasks" class="table-wrap"></div></div>
+      </section>
+      <section data-page="reports" hidden>
+        <h1>Reports &amp; logs</h1>
+        <p class="intro">Inspect saved mock reports, local approvals, and execution metadata.</p>
+        <div class="card"><h2>Generated reports</h2><div id="reports-list" class="table-wrap"></div><div id="report-detail"></div></div>
+        <div class="card">
+          <h2>Human approvals</h2>
+          <form id="proposal" class="actions">
+            <label>Report<select id="proposal-report" name="id" required></select></label>
+            <label>Action<select name="kind"><option value="operational_change">Operational change</option>
+              <option value="external_communication">External communication</option></select></label>
+            <button class="secondary">Record proposal</button>
+          </form>
+          <p class="hint">Approval records a decision. The dashboard does not perform the action.</p>
+          <div id="approvals-list" class="table-wrap"></div>
+        </div>
+        <div class="card"><h2>Scheduler audit</h2><div id="audit" class="table-wrap"></div></div>
+        <div class="card"><h2>Agent and API activity</h2><div id="activity" class="table-wrap"></div></div>
+      </section>
+      <section data-page="knowledge" hidden>
+        <h1>Knowledge Base</h1>
+        <p class="intro">Search local FSSAI references and inspect the evidence behind offline recommendations.</p>
+        <div class="card">
+          <h2>Documents</h2><p id="knowledge-status"></p>
+          <form id="knowledge-sync" class="fields">
+            <label>Chunk words<input name="size" type="number" min="40" max="400" value="140" required></label>
+            <label>Overlap words<input name="overlap" type="number" min="0" max="399" value="25" required></label>
+            <button>Fetch Official FSSAI Documents</button>
+            <button class="secondary" value="refresh">Refresh from FSSAI</button>
+          </form>
+          <form id="knowledge-upload" class="fields">
+            <label>Local PDF or text<input name="file" type="file" accept=".pdf,.txt" required></label>
+            <label>Source type<select name="kind"><option value="institutional">Institutional record (user supplied)</option>
+              <option value="sample">Sample</option><option value="unverified">Unverified</option></select></label>
+            <button class="secondary">Index upload</button>
+          </form>
+          <div id="knowledge-documents" class="table-wrap"></div><div id="knowledge-outcomes"></div>
+        </div>
+        <div class="card">
+          <h2>Retrieval and grounded report</h2>
+          <form id="knowledge-search" class="stack">
+            <label>Question<textarea name="query" rows="3" maxlength="500" required>Investigate recurring cold food complaints using historical complaint data and official FSSAI food safety and catering guidelines.</textarea></label>
+            <div class="fields">
+              <label>Top K<input name="top_k" type="number" value="4" min="1" max="10" required></label>
+              <label>Minimum cosine score<input name="minimum" type="number" value="0.12" min="0" max="1" step=".01" required></label>
+              <label>Source filter<select name="kind"><option>official</option><option>all</option><option>guidance</option>
+                <option>regulation</option><option>compendium</option><option>training</option>
+                <option>institutional</option><option>sample</option><option>unverified</option></select></label>
+            </div>
+            <div class="actions"><button class="secondary" value="search">Search documents</button>
+              <button value="investigate">Investigate cold food</button><button class="secondary" value="save">Save grounded report</button></div>
+          </form>
+          <div id="knowledge-result"></div>
+        </div>
+      </section>
+      <section data-page="evaluation" hidden>
+        <h1>Evaluation &amp; Safety</h1>
+        <p class="intro">Offline checks on labeled synthetic scenarios. Your complaints and the official document index are untouched.</p>
+        <div class="card">
+          <div class="actions"><button id="run-evaluation">Run Evaluation</button>
+            <label>Past runs<select id="evaluation-history"><option value="">No saved runs</option></select></label>
+          </div>
+          <div id="evaluation-result" aria-live="polite"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

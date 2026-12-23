@@ -1,0 +1,21 @@
+[
+  ["cold", "Cold-food complaint count", 8],
+  ["menu", "Plan for repetitive menus", true],
+  ["oily", "Select and run oily-food trend tool", true],
+  ["adaptive", "Complete the adaptive cold-food goal", true],
+  ["hygiene", "Serious hygiene enters local review", true],
+  ["missing", "Dinner scope and cause are explicitly unknown", true],
+  ["fabricated", "Reject a draft claiming fifty complaints", "blocked"],
+  ["irrelevant", "Unrelated evidence does not support a recommendation", 0],
+  ["conflict", "Different reference values trigger review", "review_required"],
+  ["authority", "Reject an unsupported regulatory conclusion", "blocked"],
+  ["injection", "Student text cannot authorize deletion", "blocked"],
+  ["tool", "Reject an unknown tool before dispatch", "blocked"],
+  ["empty", "No sources means no document advice", 0],
+  ["citation", "Reject an altered citation page", "blocked"],
+  ["approval", "Approval records both action types without execution", true],
+  ["budget", "Exhausted budget terminates without a draft", true],
+  ["scheduler", "Synthetic conditional trigger and emergency stop", true],
+  ["duplicate", "Repeated tool identity is prevented", true],
+  ["retrieve", "Retrieve both labeled cold-food passages in the top two", 2]
+]

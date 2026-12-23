@@ -1,0 +1,4 @@
+openai>=2,<3
+python-dotenv>=1,<2
+pypdf>=6,<8
+numpy>=2,<3
